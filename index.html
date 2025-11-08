@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Runaway Login 😜</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      overflow: hidden;
+    }
+
+    .login-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 320px;
+      height: 340px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    button {
+      width: 90px;
+      height: 36px;
+      background: #ff4b2b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.3s ease, top 0.3s ease; /* Smooth movement */
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+    }
+
+    .hint {
+      font-size: 13px;
+      margin-top: 15px;
+      color: #777;
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" placeholder="Username">
+    <input type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+    <p class="hint" id="hintMsg">Try catching me 😏</p>
+  </div>
+
+  <script>
+    const button = document.getElementById('loginBtn');
+    const box = document.querySelector('.login-box');
+    const hintMsg = document.getElementById('hintMsg');
+    let escaped = false;
+
+    box.addEventListener('mousemove', (e) => {
+      if (escaped) return;
+
+      const boxRect = box.getBoundingClientRect();
+      const btnRect = button.getBoundingClientRect();
+
+      const mouseX = e.clientX - boxRect.left;
+      const mouseY = e.clientY - boxRect.top;
+      const btnX = btnRect.left - boxRect.left + btnRect.width / 2;
+      const btnY = btnRect.top - boxRect.top + btnRect.height / 2;
+
+      const distX = mouseX - btnX;
+      const distY = mouseY - btnY;
+      const distance = Math.sqrt(distX*distX + distY*distY);
+
+      if(distance < 100){
+        // Calculate target positions
+        let targetX = btnRect.left - boxRect.left - distX/1.4;
+        let targetY = btnRect.top - boxRect.top - distY/1.4;
+
+        targetX = Math.max(0, Math.min(targetX, boxRect.width - btnRect.width));
+        targetY = Math.max(0, Math.min(targetY, boxRect.height - btnRect.height - 10));
+
+        // Smooth movement using requestAnimationFrame
+        animateButton(button, targetX, targetY);
+
+        if(distance < 60){
+          escaped = true;
+          hintMsg.textContent = "You scared me 😱";
+          button.style.position = "fixed";
+          moveAnywhere();
+        }
+      }
+    });
+
+    function animateButton(btn, targetX, targetY){
+      let currentX = parseFloat(btn.style.left) || btn.offsetLeft;
+      let currentY = parseFloat(btn.style.top) || btn.offsetTop;
+
+      const dx = (targetX - currentX) * 0.3;
+      const dy = (targetY - currentY) * 0.3;
+
+      btn.style.left = currentX + dx + "px";
+      btn.style.top = currentY + dy + "px";
+    }
+
+    function moveAnywhere(){
+      setInterval(()=>{
+        const maxX = window.innerWidth - button.offsetWidth;
+        const maxY = window.innerHeight - button.offsetHeight;
+        const randomX = Math.random()*maxX;
+        const randomY = Math.random()*maxY;
+
+        button.style.left = `${randomX}px`;
+        button.style.top = `${randomY}px`;
+      },600);
+    }
+
+    button.addEventListener('click', () => {
+      alert("😆 No way! You actually clicked me!");
+    });
+  </script>
+
+</body>
+</html>
